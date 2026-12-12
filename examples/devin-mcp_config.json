@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "domaru": {
+      "url": "https://domaru.app/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:DOMARU_AGENT_API_KEY}"
+      }
+    }
+  }
+}

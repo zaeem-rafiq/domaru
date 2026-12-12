@@ -1,0 +1,5 @@
+# Never commit keys or tokens
+*.pem
+*.key
+.env
+.env.*
