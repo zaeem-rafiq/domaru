@@ -1,4 +1,4 @@
-import { COMMENT_FOOTER, COMMENT_MARKER } from './constants.mjs';
+import { CHECKED_BY, COMMENT_FOOTER, COMMENT_MARKER } from './constants.mjs';
 
 function formatChecks(checks) {
   if (!checks.length) return '- none listed';
@@ -24,7 +24,7 @@ export function renderComment(result) {
   const lines = [COMMENT_MARKER, ''];
 
   if (result.ok) {
-    lines.push('## Domaru Gate: passed', '');
+    lines.push(`## ${CHECKED_BY}`, '');
     lines.push(`**Claim:** ${result.evidence.claim}`, '');
     lines.push('**Files changed:**');
     lines.push(formatFiles(result.evidence.files), '');
@@ -33,7 +33,7 @@ export function renderComment(result) {
     const criteria = formatCriteria(result.evidence.criteria);
     if (criteria) lines.push(criteria);
   } else {
-    lines.push('## Domaru Gate: refused', '');
+    lines.push('## Evidence format check refused', '');
     lines.push('This pull request is missing required evidence or has a failed check:', '');
     for (const problem of result.problems) {
       lines.push(`- ${problem}`);
@@ -47,12 +47,12 @@ export function renderComment(result) {
 export function renderCliReport(result) {
   if (result.ok) {
     return [
-      'Domaru Gate: passed',
+      CHECKED_BY,
       `Claim: ${result.evidence.claim}`,
       `Files changed: ${result.evidence.files.join(', ')}`,
       `Checks: ${result.evidence.checks.map((check) => `${check.name}=${check.status}`).join(', ')}`,
     ].join('\n');
   }
 
-  return ['Domaru Gate: refused', ...result.problems.map((problem) => `- ${problem}`)].join('\n');
+  return ['Evidence format check refused', ...result.problems.map((problem) => `- ${problem}`)].join('\n');
 }

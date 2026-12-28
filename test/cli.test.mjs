@@ -46,7 +46,8 @@ describe('domaru-gate CLI', () => {
     await writeFile(file, validEvidence);
     const result = await runCli(['check', file]);
     assert.equal(result.code, 0);
-    assert.match(result.stdout, /Domaru Gate: passed/);
+    assert.match(result.stdout, /Evidence format checked by domaru-gate/);
+    assert.doesNotMatch(result.stdout, /Verified by Domaru/);
   });
 
   it('exits 1 and lists missing items from stdin', async () => {
@@ -59,8 +60,10 @@ describe('domaru-gate CLI', () => {
 `,
     });
     assert.equal(result.code, 1);
+    assert.match(result.stderr, /Evidence format check refused/);
     assert.match(result.stderr, /Missing claim/);
     assert.match(result.stderr, /Check "unit tests" failed/);
+    assert.doesNotMatch(result.stderr, /Verified by Domaru/);
   });
 
   it('writes the workflow on init and refuses to overwrite without --force', async () => {
