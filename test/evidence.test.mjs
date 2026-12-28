@@ -134,15 +134,25 @@ Ship the gate.
   });
 });
 
+describe('gate copy', () => {
+  it('states that only the evidence format was checked', () => {
+    assert.equal(
+      COMMENT_FOOTER,
+      'Evidence format checked by [domaru-gate](https://domaru.app/?utm_source=github-action&utm_medium=oss&utm_campaign=domaru-gate) — add human-approved acceptance criteria, org-wide policy, and GitHub-signed CI receipts with hosted Domaru.',
+    );
+  });
+});
+
 describe('renderComment', () => {
   it('renders a passing comment with the marker and footer', () => {
     const result = evaluateEvidence(validEvidence);
     const comment = renderComment(result);
     assert.ok(comment.startsWith(COMMENT_MARKER));
-    assert.match(comment, /## Domaru Gate: passed/);
+    assert.match(comment, /## Evidence format checked by domaru-gate/);
     assert.match(comment, /Add Domaru Gate so pull requests must include structured evidence/);
     assert.match(comment, /unit tests: pass/);
     assert.ok(comment.includes(COMMENT_FOOTER));
+    assert.doesNotMatch(comment, /Verified by Domaru/);
   });
 
   it('renders a refusal comment listing exact problems', () => {
@@ -155,9 +165,10 @@ describe('renderComment', () => {
 `);
     const comment = renderComment(result);
     assert.ok(comment.includes(COMMENT_MARKER));
-    assert.match(comment, /## Domaru Gate: refused/);
+    assert.match(comment, /## Evidence format check refused/);
     assert.match(comment, /Missing claim/);
     assert.match(comment, /Check "unit tests" failed/);
     assert.ok(comment.includes(COMMENT_FOOTER));
+    assert.doesNotMatch(comment, /Verified by Domaru/);
   });
 });

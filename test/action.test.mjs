@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { runAction } from '../src/action.mjs';
-import { COMMENT_MARKER } from '../src/constants.mjs';
+import { CHECKED_BY, COMMENT_FOOTER, COMMENT_MARKER } from '../src/constants.mjs';
 
 async function writeEvent(body) {
   const dir = await mkdtemp(path.join(tmpdir(), 'domaru-gate-event-'));
@@ -57,7 +57,9 @@ Ship the gate.
     assert.equal(calls[0].method, 'GET');
     assert.equal(calls[1].method, 'POST');
     assert.match(calls[1].body, new RegExp(COMMENT_MARKER));
-    assert.match(calls[1].body, /Domaru Gate: passed/);
+    assert.match(calls[1].body, new RegExp(CHECKED_BY));
+    assert.ok(JSON.parse(calls[1].body).body.includes(COMMENT_FOOTER));
+    assert.doesNotMatch(calls[1].body, /Verified by Domaru/);
   });
 
   it('updates an existing gate comment and fails when a check failed', async () => {
@@ -99,5 +101,8 @@ Ship the gate.
     assert.equal(calls[1].method, 'PATCH');
     assert.match(calls[1].url, /\/issues\/comments\/99$/);
     assert.match(calls[1].body, /Check \\"unit tests\\" failed/);
+    assert.match(calls[1].body, /Evidence format check refused/);
+    assert.ok(JSON.parse(calls[1].body).body.includes(COMMENT_FOOTER));
+    assert.doesNotMatch(calls[1].body, /Verified by Domaru/);
   });
 });

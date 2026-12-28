@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { renderComment } from './comment.mjs';
+import { CHECKED_BY } from './constants.mjs';
 import { evaluateEvidence, formatProblems } from './evidence.mjs';
 import { parseBoolean, upsertGateComment } from './github.mjs';
 
@@ -45,10 +46,10 @@ export async function runAction({
   const comment = renderComment(result);
 
   if (result.ok) {
-    console.log('Domaru Gate: passed');
+    console.log(CHECKED_BY);
     console.log(`Claim: ${result.evidence.claim}`);
   } else {
-    console.error('Domaru Gate: refused');
+    console.error('Evidence format check refused');
     console.error(formatProblems(result.problems));
     for (const problem of result.problems) annotate('error', problem);
   }

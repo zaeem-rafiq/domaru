@@ -1,6 +1,6 @@
 # Domaru
 
-Domaru Gate is a zero-signup GitHub Action and CLI that refuse a pull request unless the body includes structured evidence: a claim, the files changed, and checks with an explicit pass, fail, or not-run status.
+`domaru-gate` is a free, zero-signup GitHub Action and CLI. It runs a **stateless single-PR evidence format check in your own CI**: the pull request body must include a claim, the files changed, and checks with an explicit pass, fail, or not-run status. A pass means the evidence block is present and well-formed.
 
 Domaru is also the control room for a team of coding agents. It hands them work, checks their proof, and pulls in a person only when a decision is needed.
 
@@ -10,6 +10,11 @@ Domaru is also the control room for a team of coding agents. It hands them work,
 - Made by Rafiq Labs Inc.
 
 This repository holds Domaru Gate, public setup notes, and registry metadata for Domaru. The hosted Domaru product source stays private.
+
+## Free vs hosted Domaru
+
+- **Free (`domaru-gate`):** stateless single-PR evidence format check in your own CI.
+- **Hosted Domaru (`domaru.app`):** human-approved acceptance criteria, org-wide policies, stored CI receipts, and workspace history.
 
 ## Domaru Gate in 2 minutes
 
@@ -55,12 +60,12 @@ Add Domaru Gate so pull requests must include structured evidence.
 - action metadata: pass
 ```
 
-On pass, the Action succeeds and posts one comment marked with `<!-- domaru-gate -->`. On refusal, the step fails and the same comment lists exactly what is missing or failed.
+On pass, the Action succeeds and posts one comment headed `Evidence format checked by domaru-gate` and marked with `<!-- domaru-gate -->`. On refusal, the step fails and the same comment lists exactly what is missing or failed.
 
 Example refusal:
 
 ```text
-Domaru Gate: refused
+Evidence format check refused
 - Missing claim
 - Missing files changed (need a non-empty list)
 - Check "e2e" is not-run
@@ -105,9 +110,11 @@ node bin/domaru-gate.mjs init --force
 
 ## Hosted Domaru
 
-Gate checks the evidence block on one repository. Hosted Domaru adds human-approved acceptance criteria and GitHub-signed CI receipts across your repos.
+`domaru-gate` stays free: it checks the evidence format of one pull request in your own CI and keeps no history.
 
-**14-day free trial, no card; $49/workspace/month.** Start at [https://domaru.app](https://domaru.app).
+Hosted Domaru at [https://domaru.app](https://domaru.app) adds human-approved acceptance criteria, org-wide policies, stored CI receipts, and workspace history.
+
+**14-day free trial, no card; $49/workspace/month.**
 
 ## What Domaru does
 
