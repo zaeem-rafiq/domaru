@@ -1,13 +1,113 @@
 # Domaru
 
-Domaru is the control room for a team of coding agents. It hands them work, checks their proof, and pulls in a person only when a decision is needed.
+Domaru Gate is a zero-signup GitHub Action and CLI that refuse a pull request unless the body includes structured evidence: a claim, the files changed, and checks with an explicit pass, fail, or not-run status.
+
+Domaru is also the control room for a team of coding agents. It hands them work, checks their proof, and pulls in a person only when a decision is needed.
 
 - Website: https://www.domaru.app
 - Connect your agents: https://www.domaru.app/docs/agents (Markdown copy: https://domaru.app/docs/agents.md)
 - MCP endpoint: https://domaru.app/api/v1/mcp (Streamable HTTP)
 - Made by Rafiq Labs Inc.
 
-This repository holds public setup notes and registry metadata for Domaru. It does not contain the Domaru product source code, which is private.
+This repository holds Domaru Gate, public setup notes, and registry metadata for Domaru. The hosted Domaru product source stays private.
+
+## Domaru Gate in 2 minutes
+
+Copy this workflow into `.github/workflows/domaru-gate.yml`:
+
+```yaml
+name: Domaru Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: zaeem-rafiq/domaru@v0.1.0
+        with:
+          github_token: ${{ github.token }}
+          require_criteria: false
+          post_comment: true
+```
+
+Then put an evidence block in the pull request body:
+
+```markdown
+## Domaru Evidence
+
+### Claim
+Add Domaru Gate so pull requests must include structured evidence.
+
+### Files changed
+- action.yml
+- bin/domaru-gate.mjs
+- src/evidence.mjs
+
+### Checks
+- unit tests: pass
+- action metadata: pass
+```
+
+On pass, the Action succeeds and posts one comment marked with `<!-- domaru-gate -->`. On refusal, the step fails and the same comment lists exactly what is missing or failed.
+
+Example refusal:
+
+```text
+Domaru Gate: refused
+- Missing claim
+- Missing files changed (need a non-empty list)
+- Check "e2e" is not-run
+```
+
+Any check marked `fail` or `not-run` causes a refusal. Set `require_criteria: true` when every acceptance criterion in the PR must map to a passing check:
+
+```markdown
+### Acceptance criteria
+- Gate refuses a missing claim (check: unit tests)
+- CLI exits 1 on refusal (check: unit tests)
+```
+
+Inputs:
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `github_token` | `${{ github.token }}` | Reads the pull request and posts the Gate comment |
+| `require_criteria` | `false` | Requires each listed acceptance criterion to map to a passing check |
+| `post_comment` | `true` | Posts or updates the single `<!-- domaru-gate -->` comment |
+
+The Action has no runtime npm dependencies. GitHub checks out this repository and runs `action/index.mjs` on Node 20.
+
+## CLI
+
+```bash
+npx --yes github:zaeem-rafiq/domaru domaru-gate check evidence.md
+npx --yes github:zaeem-rafiq/domaru domaru-gate init
+```
+
+From a clone:
+
+```bash
+node bin/domaru-gate.mjs check evidence.md
+node bin/domaru-gate.mjs check --require-criteria < evidence.md
+node bin/domaru-gate.mjs init
+node bin/domaru-gate.mjs init --force
+```
+
+- `domaru-gate check <file>` (or stdin) validates an evidence markdown block and exits `0` on pass or `1` on refusal, with the exact missing items.
+- `domaru-gate init` writes `.github/workflows/domaru-gate.yml` and leaves an existing file in place unless you pass `--force`.
+
+## Hosted Domaru
+
+Gate checks the evidence block on one repository. Hosted Domaru adds human-approved acceptance criteria and GitHub-signed CI receipts across your repos.
+
+**14-day free trial, no card; $49/workspace/month.** Start at [https://domaru.app](https://domaru.app).
 
 ## What Domaru does
 
@@ -53,6 +153,8 @@ Config examples for each client are in [examples/](examples/).
 
 ## Files in this repository
 
+- [action.yml](action.yml): Domaru Gate GitHub Action.
+- [bin/domaru-gate.mjs](bin/domaru-gate.mjs): local and CI evidence checker.
 - [server.json](server.json): metadata for the official MCP Registry (`app.domaru/domaru`).
 - [examples/](examples/): MCP client configuration for Codex, Devin and Factory Droid.
 - [SECURITY.md](SECURITY.md): how to report a security issue.
@@ -64,4 +166,4 @@ Config examples for each client are in [examples/](examples/).
 
 ## License
 
-The text and examples in this repository are under the [MIT License](LICENSE). This does not license the Domaru product or service, which are governed by the [Terms of Service](https://domaru.app/terms).
+The Gate source, text, and examples in this repository are under the [MIT License](LICENSE). This does not license the Domaru product or service, which are governed by the [Terms of Service](https://domaru.app/terms).

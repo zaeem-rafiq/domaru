@@ -1,0 +1,25 @@
+name: Domaru Gate
+author: Rafiq Labs Inc.
+description: Refuse a pull request unless its body includes a structured evidence block with a claim, files changed, and passing checks.
+
+inputs:
+  github_token:
+    description: Token used to read the pull request and post or update the Gate comment.
+    required: false
+    default: ${{ github.token }}
+  require_criteria:
+    description: When true, every acceptance criterion listed in the PR must map to a passing check.
+    required: false
+    default: 'false'
+  post_comment:
+    description: Post or update a single idempotent PR comment marked with <!-- domaru-gate -->.
+    required: false
+    default: 'true'
+
+runs:
+  using: node20
+  main: action/index.mjs
+
+branding:
+  icon: shield
+  color: blue
